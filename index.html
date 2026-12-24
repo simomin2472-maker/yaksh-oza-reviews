@@ -16,24 +16,19 @@
 </head>
 <body class="bg-slate-50 text-slate-800 min-h-screen">
   <main class="max-w-lg mx-auto px-4 py-6 sm:py-10">
-    <!-- Header -->
     <div class="text-center mb-6">
-      <div class="inline-flex items-center justify-center w-12 h-12 rounded-2xl bg-teal-700 text-white font-bold text-lg mb-3 shadow-sm">
-        YO
-      </div>
+      <div class="inline-flex items-center justify-center w-12 h-12 rounded-2xl bg-teal-700 text-white font-bold text-lg mb-3 shadow-sm">YO</div>
       <h1 class="text-xl sm:text-2xl font-bold text-slate-900">Dr. Yaksh Oza, M.D. Dermatology</h1>
       <p class="text-xs font-semibold text-teal-700 mt-1">The NoaSkin · Ellisbridge, Ahmedabad</p>
       <p class="text-sm text-slate-600 mt-1">Apna clinic experience kuch seconds mein likhein aur edit karke share karein</p>
     </div>
 
     <div class="bg-white rounded-2xl shadow-sm border border-slate-200 p-4 sm:p-6 space-y-5">
-      <!-- Language Select -->
       <section>
         <label class="block text-sm font-semibold text-slate-800 mb-2">1. Review Language</label>
         <div id="langList" class="grid grid-cols-3 gap-2"></div>
       </section>
 
-      <!-- Optional Broad Category -->
       <section>
         <label for="visitCategory" class="block text-sm font-semibold text-slate-800 mb-1">
           2. Visit type <span class="font-normal text-slate-400">(optional)</span>
@@ -47,6 +42,221 @@
         </select>
       </section>
 
-      <!-- Experience Tags -->
       <section>
-        <label class="block text
+        <label class="block text-sm font-semibold text-slate-800 mb-1">
+          3. Aapko kya achha laga? <span class="font-normal text-slate-400">(2–4 options tick karein)</span>
+        </label>
+        <div id="tagList" class="flex flex-wrap gap-2 mt-2"></div>
+      </section>
+
+      <section class="pt-1">
+        <div class="flex items-center justify-between mb-2">
+          <label for="reviewOutput" class="text-sm font-semibold text-slate-800">4. Review Draft (apne words mein edit karein)</label>
+          <button id="shuffleBtn" type="button" class="text-xs font-semibold text-teal-700 hover:text-teal-900 underline underline-offset-2">
+            Shuffle wording
+          </button>
+        </div>
+        <textarea id="reviewOutput" rows="4" class="w-full rounded-xl border border-slate-300 p-3 text-sm leading-relaxed focus:outline-none focus:ring-2 focus:ring-teal-600" placeholder="Upar se options select karein..."></textarea>
+        <p id="statusMsg" class="text-xs text-teal-700 mt-1.5 min-h-[1rem]"></p>
+      </section>
+
+      <div class="space-y-2.5">
+        <button id="copyBtn" type="button" class="w-full rounded-xl bg-teal-700 hover:bg-teal-800 active:scale-[0.99] transition text-white font-semibold py-3 text-sm shadow-sm">
+          Copy Draft Text
+        </button>
+        <a id="googleLinkBtn" href="https://g.page/r/CSGUoEnLZN5WEBM/review" target="_blank" rel="noopener noreferrer" class="block w-full text-center rounded-xl border border-teal-700 text-teal-800 hover:bg-teal-50 transition font-semibold py-2.5 text-sm">
+          Open Google Review Page →
+        </a>
+        <p class="text-[11px] text-slate-500 text-center leading-snug pt-1">
+          Aap chahein toh seedha bina draft use kiye apna honest review Google par likh sakte hain.
+        </p>
+      </div>
+    </div>
+  </main>
+
+  <script>
+    const REVIEW_URL = "https://g.page/r/CSGUoEnLZN5WEBM/review";
+
+    const LANGUAGES = [
+      { id: "en", label: "English" },
+      { id: "hi", label: "Hinglish" },
+      { id: "gu", label: "ગુજરાતી" }
+    ];
+
+    const TAGS = [
+      {
+        id: "guidance",
+        label: "Clear explanation",
+        en: ["Dr. Oza explained everything clearly and patiently.", "The consultation felt clear, calm, and unhurried."],
+        hi: ["Dr. Oza ne sab kuch bahut clearly aur calmly samjhaya.", "Consultation ke dauran har doubt achhe se clear kiya gaya."],
+        gu: ["ડૉક્ટરે બધું ખૂબ જ સ્પષ્ટ અને શાંતિથી સમજાવ્યું.", "કન્સલ્ટેશન દરમિયાન બધી માહિતી સરળ રીતે મળી."]
+      },
+      {
+        id: "staff",
+        label: "Polite staff",
+        en: ["The staff was polite and helpful throughout the visit.", "Front-desk and clinic staff were very courteous."],
+        hi: ["Clinic staff bahut polite aur helpful tha.", "Reception se lekar pura staff kaafi supportive raha."],
+        gu: ["સ્ટાફ ખૂબ જ નમ્ર અને મદદરૂપ હતો.", "રિસેપ્શન અને ક્લિનિક સ્ટાફનો વ્યવહાર સરસ રહ્યો."]
+      },
+      {
+        id: "clean",
+        label: "Clean & hygienic",
+        en: ["The clinic is clean, well-maintained, and hygienic.", "Hygiene and cleanliness standards were really good."],
+        hi: ["Clinic ekdum clean aur well-maintained hai.", "Saf-safai aur hygiene ka kaafi achha dhyaan rakha jata hai."],
+        gu: ["ક્લિનિક એકદમ સ્વચ્છ અને સુઘડ છે.", "અહીં સ્વચ્છતાની સારી કાળજી રાખવામાં આવે છે."]
+      },
+      {
+        id: "smooth",
+        label: "Smooth booking",
+        en: ["Appointment booking and check-in went smoothly.", "Scheduling and check-in were hassle-free."],
+        hi: ["Appointment booking aur check-in bilkul smooth raha.", "Timing aur booking process kaafi easy tha."],
+        gu: ["અપોઇન્ટમેન્ટ અને ચેક-ઇન પ્રક્રિયા સરળ રહી.", "બુકિંગ અને વિઝિટની વ્યવસ્થા સારી હતી."]
+      },
+      {
+        id: "wait",
+        label: "Minimal wait time",
+        en: ["Waiting time was minimal.", "I was seen almost right on time."],
+        hi: ["Waiting time kaafi kam tha.", "Time par consultation ho gaya."],
+        gu: ["રાહ જોવાનો સમય બહુ ઓછો હતો.", "સમયસર નંબર આવી ગયો."]
+      },
+      {
+        id: "honest",
+        label: "Honest advice",
+        en: ["The advice felt honest and practical.", "Appreciated the transparent and realistic guidance."],
+        hi: ["Advice kaafi honest aur practical lagi.", "Bina unnecessary cheezon ke sahi guidance mili."],
+        gu: ["અહીંની સલાહ ખૂબ જ સાચી અને પારદર્શક લાગી.", "યોગ્ય અને સરળ માર્ગદર્શન મળ્યું."]
+      },
+      {
+        id: "comfort",
+        label: "Comfortable feel",
+        en: ["The overall clinic environment felt welcoming and comfortable.", "Felt completely comfortable during the appointment."],
+        hi: ["Clinic ka environment kaafi comfortable aur calm hai.", "Puri visit ke dauran kaafi comfortable feel hua."],
+        gu: ["ક્લિનિકનું વાતાવરણ ખૂબ જ આરામદાયક છે.", "આખી વિઝિટ દરમિયાન સારો અનુભવ રહ્યો."]
+      }
+    ];
+
+    const CATEGORY_PHRASE = {
+      en: { consultation: "for a consultation", skin: "for skin care", hair: "for hair care", cosmetic: "for a cosmetic visit" },
+      hi: { consultation: "consultation ke liye", skin: "skin care ke liye", hair: "hair care ke liye", cosmetic: "cosmetic visit ke liye" },
+      gu: { consultation: "કન્સલ્ટેશન માટે", skin: "સ્કિન કેર માટે", hair: "હેર કેર માટે", cosmetic: "કોસ્મેટિક વિઝિટ માટે" }
+    };
+
+    const OPENERS = {
+      en: [
+        (c) => `Had a very good experience at Dr. Yaksh Oza's Ellisbridge clinic${c ? " " + c : ""}.`,
+        (c) => `Recently visited Dr. Yaksh Oza's The NoaSkin clinic in Ellisbridge${c ? " " + c : ""} and left satisfied.`,
+        (c) => `Pleasant visit to Dr. Yaksh Oza's Ellisbridge clinic${c ? " " + c : ""}.`
+      ],
+      hi: [
+        (c) => `Dr. Yaksh Oza ke Ellisbridge clinic mein${c ? " " + c : ""} mera experience kaafi achha raha.`,
+        (c) => `Recently The NoaSkin, Ellisbridge visit kiya tha${c ? " " + c : ""} aur overall experience smooth tha.`,
+        (c) => `Dr. Yaksh Oza ki Ellisbridge clinic par${c ? " " + c : ""} visit kiya aur experience bahut achha raha.`
+      ],
+      gu: [
+        (c) => `ડૉ. યક્ષ ઓઝાના એલિસબ્રિજ ક્લિનિકમાં${c ? " " + c : ""} મારો અનુભવ ખૂબ જ સારો રહ્યો.`,
+        (c) => `તાજેતરમાં એલિસબ્રિજ સ્થિત ક્લિનિકની મુલાકાત લીધી${c ? " " + c : ""} અને અનુભવ સરસ રહ્યો.`
+      ]
+    };
+
+    const CLOSERS = {
+      en: ["Thank you to the team!", "Would happily recommend the clinic.", "Overall, a smooth and reassuring visit."],
+      hi: ["Thank you to the whole team!", "Zaroor recommend karunga.", "Overall kaafi accha experience raha, thanks!"],
+      gu: ["આભાર!", "જરૂર ભલામણ કરીશ.", "ખૂબ જ સારી સેવા બદલ આભાર."]
+    };
+
+    let selectedLang = "en";
+    let selectedTags = new Set(["guidance", "staff"]);
+
+    const langListEl = document.getElementById("langList");
+    const tagListEl = document.getElementById("tagList");
+    const visitCategoryEl = document.getElementById("visitCategory");
+    const reviewOutputEl = document.getElementById("reviewOutput");
+    const statusMsgEl = document.getElementById("statusMsg");
+    const googleLinkBtn = document.getElementById("googleLinkBtn");
+    const copyBtn = document.getElementById("copyBtn");
+
+    googleLinkBtn.href = REVIEW_URL;
+
+    function pick(arr) {
+      return arr[Math.floor(Math.random() * arr.length)];
+    }
+
+    function shuffle(arr) {
+      const copy = [...arr];
+      for (let i = copy.length - 1; i > 0; i--) {
+        const j = Math.floor(Math.random() * (i + 1));
+        [copy[i], copy[j]] = [copy[j], copy[i]];
+      }
+      return copy;
+    }
+
+    function renderLangs() {
+      langListEl.innerHTML = "";
+      LANGUAGES.forEach(l => {
+        const btn = document.createElement("button");
+        btn.type = "button";
+        btn.className = `rounded-xl border px-3 py-2 text-xs font-semibold transition ${l.id === selectedLang ? "chip-active shadow-sm" : "border-slate-300 bg-white text-slate-700 hover:border-teal-600"}`;
+        btn.textContent = l.label;
+        btn.addEventListener("click", () => {
+          selectedLang = l.id;
+          renderLangs();
+          generateDraft();
+        });
+        langListEl.appendChild(btn);
+      });
+    }
+
+    function renderTags() {
+      tagListEl.innerHTML = "";
+      TAGS.forEach(t => {
+        const btn = document.createElement("button");
+        btn.type = "button";
+        btn.className = `rounded-full border px-3.5 py-1.5 text-xs font-medium transition ${selectedTags.has(t.id) ? "chip-active shadow-sm" : "border-slate-300 bg-slate-50 text-slate-700 hover:border-teal-600"}`;
+        btn.textContent = t.label;
+        btn.addEventListener("click", () => {
+          if (selectedTags.has(t.id)) selectedTags.delete(t.id);
+          else selectedTags.add(t.id);
+          renderTags();
+          generateDraft();
+        });
+        tagListEl.appendChild(btn);
+      });
+    }
+
+    function generateDraft() {
+      const catKey = visitCategoryEl.value;
+      const catText = catKey ? CATEGORY_PHRASE[selectedLang][catKey] : "";
+      const opener = pick(OPENERS[selectedLang])(catText);
+      const chosen = shuffle(TAGS.filter(t => selectedTags.has(t.id))).slice(0, 4);
+      const sentences = chosen.map(t => pick(t[selectedLang]));
+      const closer = pick(CLOSERS[selectedLang]);
+      reviewOutputEl.value = [opener, ...sentences, closer].join(" ");
+      statusMsgEl.textContent = "";
+    }
+
+    async function copyDraft() {
+      const text = reviewOutputEl.value.trim();
+      if (!text) return;
+      try {
+        await navigator.clipboard.writeText(text);
+        statusMsgEl.textContent = "Copied! Ab 'Open Google Review Page' dabakar paste aur post karein.";
+      } catch {
+        reviewOutputEl.select();
+        reviewOutputEl.setSelectionRange(0, 99999);
+        document.execCommand("copy");
+        statusMsgEl.textContent = "Copied! Ab Google Review Page par paste karein.";
+      }
+      copyBtn.textContent = "Copied! ✓";
+      setTimeout(() => { copyBtn.textContent = "Copy Draft Text"; }, 1800);
+    }
+
+    visitCategoryEl.addEventListener("change", generateDraft);
+    document.getElementById("shuffleBtn").addEventListener("click", generateDraft);
+    copyBtn.addEventListener("click", copyDraft);
+
+    renderLangs();
+    renderTags();
+    generateDraft();
+  </script>
+</body>
+</html>
