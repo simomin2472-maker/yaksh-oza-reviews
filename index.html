@@ -61,11 +61,8 @@
       </section>
 
       <div class="space-y-2.5">
-        <button id="copyBtn" type="button" class="w-full rounded-xl bg-teal-700 hover:bg-teal-800 active:scale-[0.99] transition text-white font-semibold py-3 text-sm shadow-sm">
-          Copy Draft Text
-        </button>
-        <a id="googleLinkBtn" href="https://g.page/r/CSGUoEnLZN5WEBM/review" target="_blank" rel="noopener noreferrer" class="block w-full text-center rounded-xl border border-teal-700 text-teal-800 hover:bg-teal-50 transition font-semibold py-2.5 text-sm">
-          Open Google Review Page →
+        <a id="copyAndOpenBtn" href="https://g.page/r/CSGUoEnLZN5WEBM/review" target="_blank" rel="noopener noreferrer" class="block w-full text-center rounded-xl bg-teal-700 hover:bg-teal-800 active:scale-[0.99] transition text-white font-semibold py-3 text-sm shadow-sm">
+          Copy &amp; Open Review Page →
         </a>
         <p class="text-[11px] text-slate-500 text-center leading-snug pt-1">
           Aap chahein toh seedha bina draft use kiye apna honest review Google par likh sakte hain.
@@ -172,10 +169,10 @@
     const visitCategoryEl = document.getElementById("visitCategory");
     const reviewOutputEl = document.getElementById("reviewOutput");
     const statusMsgEl = document.getElementById("statusMsg");
-    const googleLinkBtn = document.getElementById("googleLinkBtn");
-    const copyBtn = document.getElementById("copyBtn");
+    const copyAndOpenBtn = document.getElementById("copyAndOpenBtn");
+    let resetBtnTimer = null;
 
-    googleLinkBtn.href = REVIEW_URL;
+    copyAndOpenBtn.href = REVIEW_URL;
 
     function pick(arr) {
       return arr[Math.floor(Math.random() * arr.length)];
@@ -234,25 +231,44 @@
       statusMsgEl.textContent = "";
     }
 
-    async function copyDraft() {
+    function syncCopyFallback(text) {
+      const temp = document.createElement("textarea");
+      temp.value = text;
+      temp.setAttribute("readonly", "");
+      temp.style.position = "fixed";
+      temp.style.top = "-9999px";
+      temp.style.left = "-9999px";
+      temp.style.opacity = "0";
+      document.body.appendChild(temp);
+      try {
+        temp.select();
+        temp.setSelectionRange(0, text.length);
+        document.execCommand("copy");
+      } catch {
+        // Ignore fallback failure; navigator.clipboard is also fired below
+      } finally {
+        document.body.removeChild(temp);
+      }
+    }
+
+    function handleCopyAndOpen() {
       const text = reviewOutputEl.value.trim();
       if (!text) return;
-      try {
-        await navigator.clipboard.writeText(text);
-        statusMsgEl.textContent = "Copied! Ab 'Open Google Review Page' dabakar paste aur post karein.";
-      } catch {
-        reviewOutputEl.select();
-        reviewOutputEl.setSelectionRange(0, 99999);
-        document.execCommand("copy");
-        statusMsgEl.textContent = "Copied! Ab Google Review Page par paste karein.";
-      }
-      copyBtn.textContent = "Copied! ✓";
-      setTimeout(() => { copyBtn.textContent = "Copy Draft Text"; }, 1800);
+
+      syncCopyFallback(text);
+      navigator.clipboard?.writeText(text).catch(() => {});
+
+      statusMsgEl.textContent = "Copied! Google Review page par paste karke post karein.";
+      copyAndOpenBtn.textContent = "Copied! Opening Google...";
+      clearTimeout(resetBtnTimer);
+      resetBtnTimer = setTimeout(() => {
+        copyAndOpenBtn.textContent = "Copy & Open Review Page →";
+      }, 2500);
     }
 
     visitCategoryEl.addEventListener("change", generateDraft);
     document.getElementById("shuffleBtn").addEventListener("click", generateDraft);
-    copyBtn.addEventListener("click", copyDraft);
+    copyAndOpenBtn.addEventListener("click", handleCopyAndOpen);
 
     renderLangs();
     renderTags();
